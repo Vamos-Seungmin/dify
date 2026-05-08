@@ -17,6 +17,7 @@ import {
   memo,
   useCallback,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,7 @@ const Configure = ({
 }: ConfigureProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const isOAuthSettingsOpenRef = useRef(false)
   const canApiKey = item.credential_schema?.length
   const oAuthData = item.oauth_schema || {}
   const canOAuth = oAuthData.client_schema?.length
@@ -61,11 +63,19 @@ const Configure = ({
     onUpdate?.()
   }, [onUpdate])
 
+  const handleOAuthSettingsOpenChange = useCallback((nextOpen: boolean) => {
+    isOAuthSettingsOpenRef.current = nextOpen
+  }, [])
+
   return (
     <>
       <Popover
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && isOAuthSettingsOpenRef.current)
+            return
+          setOpen(nextOpen)
+        }}
       >
         <PopoverTrigger
           render={(
@@ -97,6 +107,11 @@ const Configure = ({
                     redirect_uri: oAuthData.redirect_uri,
                   }}
                   disabled={disabled}
+                  onOAuthSettingsOpenChange={(nextOpen) => {
+                    handleOAuthSettingsOpenChange(nextOpen)
+                    if (!nextOpen)
+                      setOpen(false)
+                  }}
                 />
               )
             }

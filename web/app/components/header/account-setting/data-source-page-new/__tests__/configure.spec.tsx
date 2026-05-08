@@ -26,8 +26,19 @@ vi.mock('@/app/components/plugins/plugin-auth', () => ({
   AddApiKeyButton: vi.fn(({ onUpdate, disabled, buttonText }: AddApiKeyButtonProps & { onUpdate: () => void }) => (
     <button data-testid="add-api-key" onClick={onUpdate} disabled={disabled}>{buttonText}</button>
   )),
-  AddOAuthButton: vi.fn(({ onUpdate, disabled, buttonText }: AddOAuthButtonProps & { onUpdate: () => void }) => (
-    <button data-testid="add-oauth" onClick={onUpdate} disabled={disabled}>{buttonText}</button>
+  AddOAuthButton: vi.fn(({ onUpdate, disabled, buttonText, onOAuthSettingsOpenChange }: AddOAuthButtonProps & { onUpdate: () => void }) => (
+    <div>
+      <button data-testid="add-oauth" onClick={onUpdate} disabled={disabled}>{buttonText}</button>
+      <button
+        data-testid="open-oauth-settings-and-click-dialog"
+        onClick={() => {
+          onOAuthSettingsOpenChange?.(true)
+          document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        }}
+      >
+        Open OAuth Settings
+      </button>
+    </div>
   )),
 }))
 
@@ -84,6 +95,25 @@ describe('Configure Component', () => {
       fireEvent.click(trigger)
       // Assert: Now closed
       expect(screen.queryByTestId('add-api-key')).not.toBeInTheDocument()
+    })
+
+    it('should keep the popover mounted when OAuth settings receives an immediate outside click', () => {
+      // Arrange
+      const itemWithOAuth: DataSourceAuth = {
+        ...mockItemBase,
+        oauth_schema: {
+          client_schema: [mockFormSchema],
+        },
+      }
+      render(<Configure item={itemWithOAuth} pluginPayload={mockPluginPayload} />)
+
+      // Act: Open the popover, then simulate the OAuth settings dialog opening and
+      // receiving an immediate outside click before React state would normally flush.
+      fireEvent.click(screen.getByRole('button', { name: /dataSource.configure/i }))
+      fireEvent.click(screen.getByTestId('open-oauth-settings-and-click-dialog'))
+
+      // Assert
+      expect(screen.getByTestId('add-oauth')).toBeInTheDocument()
     })
   })
 

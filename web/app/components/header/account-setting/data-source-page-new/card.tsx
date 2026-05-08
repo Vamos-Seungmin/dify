@@ -49,12 +49,12 @@ const Card = ({
   } = item
   const pluginPayload = {
     category: AuthCategory.datasource,
-    provider: `${item.plugin_id}/${item.name}`,
+    provider: `${item.plugin_id}/${item.provider}`,
     providerType: CollectionType.datasource,
   }
   const { handleAuthUpdate } = useDataSourceAuthUpdate({
     pluginId: item.plugin_id,
-    provider: item.name,
+    provider: item.provider,
   })
   const {
     deleteCredentialId,

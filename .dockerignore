@@ -1,0 +1,17 @@
+.git
+.next
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/.cache
+
+docker/volumes
+docker/.env
+docker/middleware.env
+
+api/storage
+api/.env
+web/.env.local
+web/.env*.local

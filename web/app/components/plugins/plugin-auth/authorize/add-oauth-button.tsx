@@ -36,6 +36,7 @@ export type AddOAuthButtonProps = {
   dividerClassName?: string
   disabled?: boolean
   onUpdate?: () => void
+  onOAuthSettingsOpenChange?: (open: boolean) => void
   oAuthData?: {
     schema?: FormSchema[]
     is_oauth_custom_client_enabled?: boolean
@@ -54,11 +55,16 @@ const AddOAuthButton = ({
   dividerClassName,
   disabled,
   onUpdate,
+  onOAuthSettingsOpenChange,
   oAuthData,
 }: AddOAuthButtonProps) => {
   const { t } = useTranslation()
   const renderI18nObject = useRenderI18nObject()
   const [isOAuthSettingsOpen, setIsOAuthSettingsOpen] = useState(false)
+  const handleOAuthSettingsOpenChange = useCallback((open: boolean) => {
+    setIsOAuthSettingsOpen(open)
+    onOAuthSettingsOpenChange?.(open)
+  }, [onOAuthSettingsOpenChange])
   const { mutateAsync: getPluginOAuthUrl } = useGetPluginOAuthUrlHook(pluginPayload)
   const { data, isLoading } = useGetPluginOAuthClientSchemaHook(pluginPayload)
   const mergedOAuthData = useMemo(() => {
@@ -232,7 +238,7 @@ const AddOAuthButton = ({
               )}
               onClick={(e) => {
                 e.stopPropagation()
-                setIsOAuthSettingsOpen(true)
+                handleOAuthSettingsOpenChange(true)
               }}
             >
               <RiEqualizer2Line className="h-4 w-4" />
@@ -244,7 +250,7 @@ const AddOAuthButton = ({
         !isConfigured && (
           <Button
             variant={buttonVariant}
-            onClick={() => setIsOAuthSettingsOpen(true)}
+            onClick={() => handleOAuthSettingsOpenChange(true)}
             disabled={disabled}
             className="w-full"
           >
@@ -257,7 +263,7 @@ const AddOAuthButton = ({
         isOAuthSettingsOpen && (
           <OAuthClientSettings
             pluginPayload={pluginPayload}
-            onClose={() => setIsOAuthSettingsOpen(false)}
+            onClose={() => handleOAuthSettingsOpenChange(false)}
             disabled={disabled || isLoading}
             schemas={memorizedSchemas}
             onAuth={handleOAuth}

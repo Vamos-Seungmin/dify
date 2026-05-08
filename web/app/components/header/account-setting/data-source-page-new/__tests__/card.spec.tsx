@@ -154,11 +154,16 @@ describe('Card Component', () => {
       expect(usePluginAuthAction).toHaveBeenCalledWith(
         expect.objectContaining({
           category: 'datasource',
-          provider: 'test-plugin-id/test-name',
+          provider: 'test-plugin-id/test-provider',
           providerType: CollectionType.datasource,
         }),
         mockHandleAuthUpdate,
       )
+      expect(useDataSourceAuthUpdate).toHaveBeenCalledWith({
+        pluginId: 'test-plugin-id',
+        provider: 'test-provider',
+      })
+      expect(useGetDataSourceOAuthUrl).toHaveBeenCalledWith('test-plugin-id/test-provider')
     })
 
     it('should render empty state when credentials_list is empty', () => {
